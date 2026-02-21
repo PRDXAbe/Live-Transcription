@@ -116,62 +116,19 @@ fun SettingsMain(
 ) {
     val settingsUiState by settingsViewModel.uiState.collectAsState()
 
-    val isAlreadyPaid = useDataStore(IS_ALREADY_PAID.key, default = IS_ALREADY_PAID.default)
-    val hasSeenNotice = useDataStore(HAS_SEEN_PAID_NOTICE.key, default = HAS_SEEN_PAID_NOTICE.default)
-    val paymentDest = if (!isAlreadyPaid.value && hasSeenNotice.value) {
-        "error"
-    } else if (isAlreadyPaid.value && !hasSeenNotice.value) {
-        "paid"
-    } else {
-        "pleasePay"
-    }
-
-    LaunchedEffect(paymentDest) {
-        if (paymentDest != "pleasePay") {
-            navController.popBackStack("home", false)
-            navController.navigate(
-                paymentDest,
-                NavOptions.Builder().setLaunchSingleTop(true).build()
-            )
-        }
-    }
+    // Payment check removed — minimal app
 
     NavHost(
         navController = navController,
-        startDestination = "home"
+        startDestination = "testing"
     ) {
         composable("home") { HomeScreen(settingsViewModel, navController) }
         composable("advanced") { AdvancedScreen(settingsViewModel, navController) }
-        composable("help") { HelpScreen(navController) }
         composable("languages") { LanguagesScreen(settingsViewModel, navController) }
         composable("testing") { TestScreen(settingsUiState.intentResultText, navController) }
         composable("models") { ModelsScreen(settingsViewModel, navController) }
         composable("input") { InputScreen(settingsViewModel, navController) }
-        composable("themes") { ThemeScreen(navController) }
-
-        composable("credits") {
-            CreditsScreen(openDependencies = {
-                navController.navigate("dependencies")
-            }, navController = navController)
-        }
-        composable("dependencies") { DependenciesScreen(navController) }
-
-        composable("pleasePay") {
-            PaymentScreen(
-                settingsViewModel,
-                navController,
-                { navController.navigateUp() },
-                billing!!
-            )
-        }
-
-        composable("paid") {
-            PaymentThankYouScreen { navController.navigateUp() }
-        }
-
-        composable("error") {
-            PaymentFailedScreen { navController.navigateUp() }
-        }
+        composable("help") { HelpScreen(navController) }
     }
 }
 

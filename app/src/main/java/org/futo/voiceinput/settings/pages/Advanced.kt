@@ -76,6 +76,5 @@ fun AdvancedScreen(
             ENABLE_30S_LIMIT,
         )
 
-        DevOnlySettings()
     }
 }
